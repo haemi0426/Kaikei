@@ -37,7 +37,8 @@
         .history-info { flex: 1; }
         .history-title { font-weight: bold; color: #333; margin-bottom: 4px; }
         .history-breakdown { font-size: 13px; color: #555; line-height: 1.4; }
-        .btn-delete-single { background-color: #ff3b30; color: white; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: bold; cursor: pointer; margin-left: 10px; }
+        .btn-delete-single { background-color: #ff3b30; color: white; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: bold; cursor: pointer; margin-left: 10px; width: auto; }
+        .btn-delete-single:active { background-color: #b3241c; }
         .no-data { text-align: center; color: #8e8e93; padding: 20px 0; font-size: 14px; }
         
         /* 一番下の総合売上バッジ */
@@ -172,23 +173,14 @@ function calculate() {
     const tip = parseFloat(document.getElementById('tip').value) || 0;
     const discount = parseFloat(document.getElementById('discount').value) || 0;
 
-    const courseMe = course * 0.5;
-    const courseShop = course * 0.5;
-    const optionMe = optionAmt * optionRate;
-    const optionShop = optionAmt * (1 - optionRate);
-    const otherMe = other * otherRate;
-    const otherShop = other * (1 - otherRate);
-    const shimeiMe = shimei;
-    const tipMe = tip;
-
-    const myTotal = courseMe + optionMe + otherMe + shimeiMe + tipMe;
-    const shopTotal = courseShop + optionShop + (otherAmt = other * (1 - otherRate)) - discount; 
+    const myTotal = (course * 0.5) + (optionAmt * optionRate) + (other * otherRate) + shimei + tip;
+    const shopTotal = (course * 0.5) + (optionAmt * (1 - optionRate)) + (other * (1 - otherRate)) - discount;
     const grandTotal = course + optionAmt + other + shimei + tip - discount;
 
     document.getElementById('resMe').textContent = '¥' + Math.floor(myTotal).toLocaleString();
     document.getElementById('resShop').textContent = '¥' + Math.floor(shopTotal).toLocaleString();
     document.getElementById('resTotal').textContent = '¥' + Math.floor(grandTotal).toLocaleString();
-
+    
     return { myTotal, shopTotal, grandTotal };
 }
 
@@ -206,21 +198,30 @@ function saveToHistory() {
     });
 
     localStorage.setItem('kaikeiHistory', JSON.stringify(historyData));
-    
-    // 入力リセット
+
+    // 入力数値をクリア
     document.getElementById('course').value = 0;
     document.getElementById('optionAmt').value = 0;
     document.getElementById('other').value = 0;
     document.getElementById('tip').value = 0;
     document.getElementById('discount').value = 0;
-    
+
     calculate();
     renderHistory();
 }
 
-function renderHistory() {
-    const listContainer = document.getElementById('historyList');
-    listContainer.innerHTML = '';
+function deleteItem(id) {
+    if(!confirm('この履歴を削除しますか？')) return;
+    historyData = historyData.filter(item => item.id !== id);
+    localStorage.setItem('kaikeiHistory', JSON.stringify(historyData));
+    renderHistory();
+}
 
-    if (historyData.length === 0) {
-        listContainer.innerHTML = '<div class="no-data">履歴はありません</div>';
+function clearHistory() {
+    if(!confirm('すべての履歴を完全に削除しますか？')) return;
+    historyData = [];
+    localStorage.removeItem('kaikeiHistory');
+    renderHistory();
+}
+
+function renderHistory() {
