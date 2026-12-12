@@ -92,6 +92,23 @@ button{touch-action:manipulation}
       <div id="dailyEmpty" class="empty">まだ会計データがありません。</div>
     </div>
     <div class="card">
+      <h2>指名一覧（日別）</h2>
+      <div class="sub">その日に入った本指名・指名・FREEの本数と総本数です。</div>
+      <div class="table-wrap" style="margin-top:12px"><table style="min-width:420px"><thead><tr><th>日付</th><th>本指名</th><th>指名</th><th>FREE</th><th>合計本数</th></tr></thead><tbody id="dailyCountRows"></tbody></table></div>
+      <div id="dailyCountEmpty" class="empty">まだ会計データがありません。</div>
+    </div>
+    <div class="card">
+      <h2>指名一覧（月別）</h2>
+      <div class="sub">月ごとの本指名・指名・FREEの本数と総本数です。</div>
+      <div class="table-wrap" style="margin-top:12px"><table style="min-width:420px"><thead><tr><th>月</th><th>本指名</th><th>指名</th><th>FREE</th><th>合計本数</th></tr></thead><tbody id="monthlyCountRows"></tbody></table></div>
+      <div id="monthlyCountEmpty" class="empty">まだ会計データがありません。</div>
+    </div>
+    <div class="card">
+      <h2>直近3ヶ月の本指名率</h2>
+      <div class="sub">今月を含む過去3ヶ月。本指名数 ÷ 総接客数（本指名・指名・FREE）で計算します。</div>
+      <div class="table-wrap" style="margin-top:12px"><table style="min-width:300px"><thead><tr><th>月</th><th>本指名率</th></tr></thead><tbody id="recentRateRows"></tbody></table></div>
+    </div>
+    <div class="card">
       <h2>月別合計</h2>
       <div class="table-wrap"><table><thead><tr><th>月</th><th>合計金額</th><th>手取り</th><th>指名</th><th>本指名</th><th>FREE</th><th>本指名率</th></tr></thead><tbody id="monthlyRows"></tbody></table></div>
       <div id="monthlyEmpty" class="empty">まだ会計データがありません。</div>
@@ -137,7 +154,10 @@ function aggregate(list){return list.reduce((a,r)=>{a.gross+=r.gross;a.take+=r.t
 function honshimeiRate(a){const total=a["指名"]+a["本指名"]+a.FREE;return total===0?"0.0%":(a["本指名"]/total*100).toFixed(1)+"%";}
 $("dailyRows").addEventListener("click",e=>{const b=e.target.closest(".delete-day");if(b)deleteDay(b.dataset.date);});
 function render(){const dates=[...new Set(records.map(r=>r.date))].sort().reverse();$("dailyRows").innerHTML=dates.map(d=>{const a=aggregate(records.filter(r=>r.date===d));return `<tr><td>${d}</td><td>${yen(a.gross)}</td><td>${yen(a.take)}</td><td>${a["指名"]}</td><td>${a["本指名"]}</td><td>${a.FREE}</td><td>${honshimeiRate(a)}</td><td><button class="btn danger delete-day" data-date="${d}" style="padding:6px 8px">削除</button></td></tr>`}).join("");$("dailyEmpty").classList.toggle("hidden",dates.length>0);
-const months=[...new Set(records.map(r=>r.date.slice(0,7)))].sort().reverse();$("monthlyRows").innerHTML=months.map(m=>{const a=aggregate(records.filter(r=>r.date.startsWith(m)));return `<tr><td>${m}</td><td>${yen(a.gross)}</td><td>${yen(a.take)}</td><td>${a["指名"]}</td><td>${a["本指名"]}</td><td>${a.FREE}</td><td>${honshimeiRate(a)}</td></tr>`}).join("");$("monthlyEmpty").classList.toggle("hidden",months.length>0);}
+const months=[...new Set(records.map(r=>r.date.slice(0,7)))].sort().reverse();$("monthlyRows").innerHTML=months.map(m=>{const a=aggregate(records.filter(r=>r.date.startsWith(m)));return `<tr><td>${m}</td><td>${yen(a.gross)}</td><td>${yen(a.take)}</td><td>${a["指名"]}</td><td>${a["本指名"]}</td><td>${a.FREE}</td><td>${honshimeiRate(a)}</td></tr>`}).join("");$("monthlyEmpty").classList.toggle("hidden",months.length>0);
+$("dailyCountRows").innerHTML=dates.map(d=>{const a=aggregate(records.filter(r=>r.date===d)),total=a["本指名"]+a["指名"]+a.FREE;return `<tr><td>${d}</td><td>${a["本指名"]}</td><td>${a["指名"]}</td><td>${a.FREE}</td><td><b>${total}</b></td></tr>`}).join("");$("dailyCountEmpty").classList.toggle("hidden",dates.length>0);
+$("monthlyCountRows").innerHTML=months.map(m=>{const a=aggregate(records.filter(r=>r.date.startsWith(m))),total=a["本指名"]+a["指名"]+a.FREE;return `<tr><td>${m}</td><td>${a["本指名"]}</td><td>${a["指名"]}</td><td>${a.FREE}</td><td><b>${total}</b></td></tr>`}).join("");$("monthlyCountEmpty").classList.toggle("hidden",months.length>0);
+const now=new Date(),recentMonths=[];for(let i=0;i<3;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);recentMonths.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"));}$("recentRateRows").innerHTML=recentMonths.map(m=>{const a=aggregate(records.filter(r=>r.date.startsWith(m)));return `<tr><td>${m}</td><td>${honshimeiRate(a)}</td></tr>`}).join("");}
 function deleteDay(d){if(uid&&!cloudReady){alert("クラウド読み込み・同期の復旧後に操作してください。");return;}if(confirm(d+"の会計データをすべて削除しますか？")){records=records.filter(r=>r.date!==d);persist();render();}}
 window.deleteDay=deleteDay;
 function showReport(){$("inputPage").classList.add("hidden");$("reportPage").classList.remove("hidden");$("tabInput").classList.remove("active");$("tabReport").classList.add("active");render();}
