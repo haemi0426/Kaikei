@@ -4,564 +4,149 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>専用会計・売上管理</title>
-
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:#f5f6f8;
-  color:#242832;
-  font-family:-apple-system,BlinkMacSystemFont,"Yu Gothic",Meiryo,sans-serif
-}
-.wrap{max-width:760px;margin:auto;padding:20px 14px 40px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
-h1{font-size:23px;margin:0}
-h2{font-size:18px;margin:0 0 14px}
-.sub{color:#707784;font-size:12px;margin-top:5px}
-.tabs{display:flex;gap:8px}
-.tab,.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
-.tab{background:#e8eaf0;color:#505766}
-.tab.active,.btn.primary{background:#5b6bd5;color:#fff}
-.card{background:#fff;border:1px solid #e4e7ed;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #20284008}
-label{display:block;font-size:13px;font-weight:700;margin:0 0 7px}
-input:not([type=radio]),select{width:100%;font:inherit;border:1px solid #d8dce5;border-radius:10px;padding:12px;background:#fff;color:#242832}
-input[type=radio]{width:18px;height:18px;margin:0 7px 0 0;accent-color:#5b6bd5}
-.field{margin-bottom:15px}
-.field:last-child{margin-bottom:0}
-.course-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.course{padding:12px;border:1px solid #d8dce5;border-radius:10px;background:#fff;cursor:pointer}
-.course.selected{border-color:#5b6bd5;background:#eef0ff}
-.course b{display:block;font-size:16px}
-.course small{display:block;margin-top:4px;font-size:12px;color:#707784}
-.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.choice{border:1px solid #d8dce5;border-radius:10px;padding:12px 6px;text-align:center;background:#fff;font-weight:700;cursor:pointer}
-.choice.selected{border-color:#5b6bd5;background:#eef0ff;color:#5b6bd5}
-.choice input{display:inline-block;width:16px;height:16px;margin:0 4px 0 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.metric{background:#f7f8fb;border-radius:12px;padding:13px}
-.metric span{font-size:12px;color:#707784;display:block}
-.metric strong{font-size:20px;display:block;margin-top:5px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e4e7ed;font-size:14px}
-.row:last-child{border-bottom:0}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn{font-size:14px}
-.btn.secondary{background:#edf0f5;color:#343a46}
-.btn.danger{background:#fff0f0;color:#b23c3c}
-.table-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:13px;min-width:540px}
-th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #e4e7ed;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{color:#707784;font-weight:700}
-.empty{color:#707784;text-align:center;padding:25px 0}
-.hidden{display:none!important}
-.notice{font-size:12px;color:#707784;line-height:1.6;margin-top:10px}
-@media(max-width:520px){
-  .grid{grid-template-columns:1fr}
-  .top{align-items:flex-start;flex-direction:column}
-  .wrap{padding:16px 10px 30px}
-}
+:root{--bg:#f5f6f8;--card:#fff;--ink:#242832;--muted:#707784;--accent:#5b6bd5;--line:#e4e7ed;--soft:#eef0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+.wrap{max-width:760px;margin:auto;padding:20px 14px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+h1{font-size:23px;margin:0}h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}
+.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.tabs{display:flex;gap:8px}.tab,.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}.tab{background:#e8eaf0;color:#505766}.tab.active,.btn.primary{background:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #20284008}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 7px}input:not([type=radio]),select{width:100%;font:inherit;border:1px solid #d8dce5;border-radius:10px;padding:12px;background:white;color:var(--ink)}
+input[type=radio]{width:18px!important;height:18px!important;padding:0!important;margin:0 7px 0 0!important;accent-color:var(--accent);cursor:pointer}
+.course,.choice{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.course input,.choice input{pointer-events:auto}
+button{touch-action:manipulation}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{margin-bottom:15px}.field:last-child{margin-bottom:0}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choice{border:1px solid #d8dce5;border-radius:10px;padding:12px 6px;text-align:center;background:#fff;font-weight:700;cursor:pointer}.choice.selected{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.course-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.course{min-height:60px;display:block;position:relative}.course input{width:auto;margin:0 7px 0 0;padding:0;accent-color:var(--accent)}.course b{font-size:16px}.course small{display:block;margin-top:4px;font-size:12px}.course{padding:12px;border:1px solid #d8dce5;border-radius:10px;background:#fff;cursor:pointer;text-align:left}.course.selected{border-color:var(--accent);background:var(--soft)}.course b{display:block}.course small{color:var(--muted)}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#f7f8fb;border-radius:12px;padding:13px}.metric span{font-size:12px;color:var(--muted);display:block}.metric strong{font-size:20px;display:block;margin-top:5px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.row:last-child{border-bottom:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{font-size:14px}.btn.secondary{background:#edf0f5;color:#343a46}.btn.danger{background:#fff0f0;color:#b23c3c}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;min-width:540px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:700}
+.month{margin-top:18px}.empty{color:var(--muted);text-align:center;padding:25px 0}
+.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.summary{grid-template-columns:1fr 1fr}.wrap{padding:16px 10px 30px}}
 </style>
 </head>
-
 <body>
 <div class="wrap">
-
-<header class="top">
-  <div>
-    <h1>専用会計・売上管理</h1>
-    <div class="sub">会計入力と日別・月別集計</div>
+  <div class="card" id="authCard">
+    <h2>クラウド同期ログイン</h2>
+    <div class="sub">同じメールアドレスとパスワードでログインすると、端末間で会計データを同期できます。</div>
+    <div class="field"><label for="authEmail">メールアドレス</label><input type="email" id="authEmail" autocomplete="email"></div>
+    <div class="field"><label for="authPassword">パスワード（6文字以上）</label><input type="password" id="authPassword" autocomplete="current-password"></div>
+    <div class="actions"><button type="button" class="btn primary" id="loginBtn">ログイン</button><button type="button" class="btn secondary" id="signupBtn">新規登録</button><button type="button" class="btn secondary hidden" id="logoutBtn">ログアウト</button></div>
+    <div class="notice" id="syncStatus">ログインするとクラウド同期が有効になります。</div>
   </div>
-  <div class="tabs">
-    <button type="button" class="tab active" id="tabInput" onclick="showInput()">会計入力</button>
-    <button type="button" class="tab" id="tabReport" onclick="showReport()">集計一覧</button>
-  </div>
-</header>
+  <header class="top">
+    <div><h1>専用会計・売上管理</h1><div class="sub">会計入力と日別・月別集計</div></div>
+    <div class="tabs"><button type="button"  class="tab active" id="tabInput" onclick="showInput()">会計入力</button><button type="button"  class="tab" id="tabReport" onclick="showReport()">集計一覧</button></div>
+  </header>
 
-<section id="inputPage">
+  <section id="inputPage">
+    <div class="card">
+      <h2>会計入力</h2>
+      <div class="field"><label for="date">日付</label><input type="date" id="date"></div>
+      <div class="field"><label>コース料金（手取り50%）</label>
+        <div class="course-list" id="courses">
+          <label class="course selected"><input type="radio" name="courseChoice" value="0" checked ><b>20分</b><small>料金 ¥2,500 ／ 手取り ¥1,250</small></label>
+          <label class="course"><input type="radio" name="courseChoice" value="1" ><b>30分</b><small>料金 ¥4,000 ／ 手取り ¥1,750</small></label>
+          <label class="course"><input type="radio" name="courseChoice" value="2" ><b>45分</b><small>料金 ¥6,000 ／ 手取り ¥2,500</small></label>
+          <label class="course"><input type="radio" name="courseChoice" value="3" ><b>60分</b><small>料金 ¥9,000 ／ 手取り ¥4,000</small></label>
+          <label class="course"><input type="radio" name="courseChoice" value="4" ><b>75分</b><small>料金 ¥12,000 ／ 手取り ¥5,500</small></label>
+        </div>
+      </div>
+      <div class="field"><label>種別</label><div class="choices" id="types">
+        <label class="choice"><input type="radio" name="visitType" value="指名"  style="width:auto;margin:0 5px 0 0;padding:0">指名<br>+1,000円</label>
+        <label class="choice"><input type="radio" name="visitType" value="本指名"  style="width:auto;margin:0 5px 0 0;padding:0">本指名<br>+1,000円</label>
+        <label class="choice selected"><input type="radio" name="visitType" value="FREE"  checked style="width:auto;margin:0 5px 0 0;padding:0">FREE<br>+0円</label>
+      </div></div>
+      <div class="grid">
+        <div class="field"><label for="option">オプション金額（円）</label><input type="number" id="option" min="0" step="100" value="0"></div>
+        <div class="field"><label for="optionRate">オプション手取り率</label><select id="optionRate"><option value="0.7">70%</option><option value="0.8">80%</option></select></div>
+      </div>
+      <div class="field"><label for="other">その他金額（全額手取り・円）</label><input type="number" id="other" min="0" step="100" value="0"></div>
+      <div class="field"><label for="discount">割引額（円・全額店負担）</label><input type="number" id="discount" min="0" step="100" value="0"></div>
+      <div class="notice">割引は売上合計から差し引きますが、手取り計算には影響しません。指名・本指名料は全額手取りです。</div>
+    </div>
+    <div class="card">
+      <h2>今回の会計</h2>
+      <div class="summary">
+        <div class="metric"><span>合計金額（割引後）</span><strong id="gross">¥0</strong></div>
+        <div class="metric"><span>手取り金額</span><strong id="takehome">¥0</strong></div>
+      </div>
+      <div class="row"><span>コース手取り</span><b id="coursePay">¥0</b></div>
+      <div class="row"><span>指名料手取り</span><b id="typePay">¥0</b></div>
+      <div class="row"><span>オプション手取り</span><b id="optionPay">¥0</b></div>
+      <div class="row"><span>その他手取り（全額）</span><b id="otherPay">¥0</b></div>
+    </div>
+    <div class="actions"><button type="button" class="btn primary" id="save" onclick="saveEntry()" >会計を登録して集計へ</button><button type="button" class="btn secondary" id="reset" onclick="resetForm()" >入力をリセット</button></div>
+  </section>
 
-<div class="card">
-<h2>会計入力</h2>
-
-<div class="field">
-<label for="date">日付</label>
-<input type="date" id="date">
+  <section id="reportPage" class="hidden">
+    <div class="card">
+      <h2>日別一覧</h2>
+      <div class="sub">同じ日付の会計は自動で合算されます。</div>
+      <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>日付</th><th>合計金額</th><th>手取り</th><th>指名</th><th>本指名</th><th>FREE</th><th></th></tr></thead><tbody id="dailyRows"></tbody></table></div>
+      <div id="dailyEmpty" class="empty">まだ会計データがありません。</div>
+    </div>
+    <div class="card">
+      <h2>月別合計</h2>
+      <div class="table-wrap"><table><thead><tr><th>月</th><th>合計金額</th><th>手取り</th><th>指名</th><th>本指名</th><th>FREE</th></tr></thead><tbody id="monthlyRows"></tbody></table></div>
+      <div id="monthlyEmpty" class="empty">まだ会計データがありません。</div>
+    </div>
+    <div class="actions"><button type="button"  class="btn secondary" id="back" onclick="showInput()">会計入力に戻る</button><button type="button"  class="btn danger" id="clearAll" onclick="clearRecords()">全データ削除</button></div>
+    <div class="notice">ログイン中はFirebaseに同期されます。未ログイン時はこのブラウザに保存されます。</div>
+    <div class="actions" style="margin-top:12px"><button type="button"  class="btn secondary" id="csv" onclick="exportCSV()">CSVで保存</button></div>
+  </section>
 </div>
-
-<div class="field">
-<label>コース料金（手取り固定）</label>
-
-<div class="course-list" id="courses">
-
-<label class="course selected">
-<input type="radio" name="courseChoice" value="0" checked>
-<b>20分</b>
-<small>支払額 ¥2,500 ／ 手取り ¥1,250</small>
-</label>
-
-<label class="course">
-<input type="radio" name="courseChoice" value="1">
-<b>30分</b>
-<small>支払額 ¥4,000 ／ 手取り ¥1,750</small>
-</label>
-
-<label class="course">
-<input type="radio" name="courseChoice" value="2">
-<b>45分</b>
-<small>支払額 ¥6,000 ／ 手取り ¥2,500</small>
-</label>
-
-<label class="course">
-<input type="radio" name="courseChoice" value="3">
-<b>60分</b>
-<small>支払額 ¥9,000 ／ 手取り ¥4,000</small>
-</label>
-
-<label class="course">
-<input type="radio" name="courseChoice" value="4">
-<b>75分</b>
-<small>支払額 ¥12,000 ／ 手取り ¥5,500</small>
-</label>
-
-</div>
-</div>
-
-<div class="field">
-<label>種別</label>
-
-<div class="choices" id="types">
-
-<label class="choice">
-<input type="radio" name="visitType" value="指名">
-指名<br>+1,000円
-</label>
-
-<label class="choice">
-<input type="radio" name="visitType" value="本指名">
-本指名<br>+1,000円
-</label>
-
-<label class="choice selected">
-<input type="radio" name="visitType" value="FREE" checked>
-FREE<br>+0円
-</label>
-
-</div>
-</div>
-
-<div class="grid">
-<div class="field">
-<label for="option">オプション金額（円）</label>
-<input type="number" id="option" min="0" step="100" value="0">
-</div>
-
-<div class="field">
-<label for="optionRate">オプション手取り率</label>
-<select id="optionRate">
-<option value="0.7">70%</option>
-<option value="0.8">80%</option>
-</select>
-</div>
-</div>
-
-<div class="field">
-<label for="other">その他金額（全額手取り・円）</label>
-<input type="number" id="other" min="0" step="100" value="0">
-</div>
-
-<div class="field">
-<label for="discount">割引額（円・店負担）</label>
-<input type="number" id="discount" min="0" step="100" value="0">
-</div>
-
-<div class="notice">
-割引は売上合計から差し引きますが、手取り計算には影響しません。<br>
-指名・本指名料は1,000円全額手取りです。<br>
-コース手取りはコースごとの固定金額です。
-</div>
-</div>
-
-<div class="card">
-<h2>今回の会計</h2>
-
-<div class="summary">
-<div class="metric">
-<span>合計金額（割引後）</span>
-<strong id="gross">¥0</strong>
-</div>
-
-<div class="metric">
-<span>手取り金額</span>
-<strong id="takehome">¥0</strong>
-</div>
-</div>
-
-<div class="row"><span>コース手取り</span><b id="coursePay">¥0</b></div>
-<div class="row"><span>指名料手取り</span><b id="typePay">¥0</b></div>
-<div class="row"><span>オプション手取り</span><b id="optionPay">¥0</b></div>
-<div class="row"><span>その他手取り</span><b id="otherPay">¥0</b></div>
-</div>
-
-<div class="actions">
-<button type="button" class="btn primary" id="save" onclick="saveEntry()">会計を登録して集計へ</button>
-<button type="button" class="btn secondary" id="reset" onclick="resetForm()">入力をリセット</button>
-</div>
-
-</section>
-
-<section id="reportPage" class="hidden">
-
-<div class="card">
-<h2>日別一覧</h2>
-<div class="sub">同じ日付の会計は自動で合算されます。</div>
-
-<div class="table-wrap" style="margin-top:12px">
-<table>
-<thead>
-<tr>
-<th>日付</th>
-<th>合計金額</th>
-<th>手取り</th>
-<th>指名</th>
-<th>本指名</th>
-<th>FREE</th>
-<th></th>
-</tr>
-</thead>
-<tbody id="dailyRows"></tbody>
-</table>
-</div>
-
-<div id="dailyEmpty" class="empty">まだ会計データがありません。</div>
-</div>
-
-<div class="card">
-<h2>月別合計</h2>
-
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>月</th>
-<th>合計金額</th>
-<th>手取り</th>
-<th>指名</th>
-<th>本指名</th>
-<th>FREE</th>
-</tr>
-</thead>
-<tbody id="monthlyRows"></tbody>
-</table>
-</div>
-
-<div id="monthlyEmpty" class="empty">まだ会計データがありません。</div>
-</div>
-
-<div class="actions">
-<button type="button" class="btn secondary" id="back" onclick="showInput()">会計入力に戻る</button>
-<button type="button" class="btn danger" id="clearAll" onclick="clearRecords()">全データ削除</button>
-<button type="button" class="btn secondary" id="csv" onclick="exportCSV()">CSVで保存</button>
-</div>
-
-<div class="notice">
-データはこのブラウザ内に保存されます。別の端末・ブラウザとは同期されません。ブラウザのデータを消すと記録も消えるため、必要に応じてCSV保存をご利用ください。
-</div>
-
-</section>
-</div>
-
-<script>
-const courseData=[
-  {label:"20分",price:2500,take:1250},
-  {label:"30分",price:4000,take:1750},
-  {label:"45分",price:6000,take:2500},
-  {label:"60分",price:9000,take:4000},
-  {label:"75分",price:12000,take:5500}
-];
-
-let selectedCourse=courseData[0];
-let selectedType="FREE";
-let records=[];
-
-try{
-  const saved=JSON.parse(localStorage.getItem("privateAccountingRecords")||"[]");
-  records=Array.isArray(saved)?saved.filter(r=>r&&r.date&&typeof r.gross==="number"&&typeof r.take==="number"):[];
-}catch(e){
-  records=[];
-}
-
-const $=id=>document.getElementById(id);
-const yen=n=>"¥"+Math.round(n).toLocaleString("ja-JP");
-
+<script type="module">
+const courseData=[{label:"20分",price:2500,take:1250},{label:"30分",price:4000,take:1750},{label:"45分",price:6000,take:2500},{label:"60分",price:9000,take:4000},{label:"75分",price:12000,take:5500}];
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyBXNpDxzpUV7slIAmVyuXwYXuyESH20ZuE",authDomain:"kaikei-31665.firebaseapp.com",projectId:"kaikei-31665",storageBucket:"kaikei-31665.firebasestorage.app",messagingSenderId:"1029757953639",appId:"1:1029757953639:web:4218323374953a1c1856c2",measurementId:"G-BS0XSBF94L"};
+const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
+let selectedCourse=courseData[0], selectedType="FREE",records=[],uid=null,cloudReady=false,cloudBusy=false,saveQueue=Promise.resolve();
+try { const saved=JSON.parse(localStorage.getItem("privateAccountingRecords")||"[]"); records=Array.isArray(saved)?saved.filter(r=>r&&r.date&&typeof r.gross==="number"&&typeof r.take==="number"):[]; } catch(e) { records=[]; }
+window.showInput=showInput; window.showReport=showReport; window.saveEntry=saveEntry; window.resetForm=resetForm; window.clearRecords=clearRecords; window.exportCSV=exportCSV;
+const $=id=>document.getElementById(id), yen=n=>"¥"+Math.round(n).toLocaleString("ja-JP");
 $("date").value=new Date().toLocaleDateString("sv-SE");
-
-$("courses").addEventListener("change",e=>{
-  if(e.target.name!=="courseChoice")return;
-  const index=Number(e.target.value);
-  if(!Number.isInteger(index)||index<0||index>=courseData.length)return;
-
-  selectedCourse=courseData[index];
-
-  document.querySelectorAll("#courses .course").forEach(x=>{
-    x.classList.toggle("selected",x.querySelector("input").checked);
-  });
-
-  calc();
-});
-
-$("types").addEventListener("change",e=>{
-  if(e.target.name!=="visitType")return;
-
-  selectedType=e.target.value;
-
-  document.querySelectorAll("#types .choice").forEach(x=>{
-    x.classList.toggle("selected",x.querySelector("input").value===selectedType);
-  });
-
-  calc();
-});
-
-["option","optionRate","discount","other"].forEach(id=>{
-  $(id).addEventListener("input",calc);
-});
-
-function calc(){
-
-  const opt=Math.max(0,Number($("option").value)||0);
-  const other=Math.max(0,Number($("other").value)||0);
-  const disc=Math.max(0,Number($("discount").value)||0);
-
-  const fee=selectedType==="FREE"?0:1000;
-
-  // コース手取りは固定金額
-  const coursePay=selectedCourse.take;
-
-  // オプションは選択した率で計算
-  const optPay=opt*Number($("optionRate").value);
-
-  // 支払合計は割引後
-  const gross=Math.max(0,selectedCourse.price+fee+opt+other-disc);
-
-  // 手取りは割引を差し引かずに計算
-  const take=coursePay+fee+optPay+other;
-
-  $("gross").textContent=yen(gross);
-  $("takehome").textContent=yen(take);
-  $("coursePay").textContent=yen(coursePay);
-  $("typePay").textContent=yen(fee);
-  $("optionPay").textContent=yen(optPay);
-  $("otherPay").textContent=yen(other);
-
-  return{
-    date:$("date").value,
-    course:selectedCourse.label,
-    coursePrice:selectedCourse.price,
-    courseTake:selectedCourse.take,
-    type:selectedType,
-    fee,
-    option:opt,
-    optionRate:Number($("optionRate").value),
-    other,
-    discount:disc,
-    gross,
-    take
-  };
-}
-
-function resetForm(){
-
-  selectedCourse=courseData[0];
-  selectedType="FREE";
-
-  $("option").value=0;
-  $("optionRate").value=.7;
-  $("other").value=0;
-  $("discount").value=0;
-
-  document.querySelectorAll("#courses input[name=courseChoice]").forEach(x=>{
-    x.checked=x.value==="0";
-  });
-
-  document.querySelectorAll("#courses .course").forEach((x,i)=>{
-    x.classList.toggle("selected",i===0);
-  });
-
-  document.querySelectorAll("#types input[name=visitType]").forEach(x=>{
-    x.checked=x.value==="FREE";
-  });
-
-  document.querySelectorAll("#types .choice").forEach(x=>{
-    x.classList.toggle("selected",x.querySelector("input").value==="FREE");
-  });
-
-  calc();
-}
-
-function saveEntry(){
-
-  const r=calc();
-
-  if(!r.date){
-    alert("日付を入力してください");
-    return;
-  }
-
-  records.push(r);
-  persist();
-  render();
-  showReport();
-  resetForm();
-}
-
-function persist(){
-
-  try{
-    localStorage.setItem("privateAccountingRecords",JSON.stringify(records));
-  }catch(e){
-    alert("ブラウザに保存できませんでした。");
-  }
-}
-
-function aggregate(list){
-
-  return list.reduce((a,r)=>{
-    a.gross+=r.gross;
-    a.take+=r.take;
-    a[r.type]++;
-    return a;
-  },{
-    gross:0,
-    take:0,
-    "指名":0,
-    "本指名":0,
-    "FREE":0
-  });
-}
-
-$("dailyRows").addEventListener("click",e=>{
-  const b=e.target.closest(".delete-day");
-  if(b)deleteDay(b.dataset.date);
-});
-
-function render(){
-
-  const dates=[...new Set(records.map(r=>r.date))].sort().reverse();
-
-  $("dailyRows").innerHTML=dates.map(d=>{
-
-    const a=aggregate(records.filter(r=>r.date===d));
-
-    return `<tr>
-      <td>${d}</td>
-      <td>${yen(a.gross)}</td>
-      <td>${yen(a.take)}</td>
-      <td>${a["指名"]}</td>
-      <td>${a["本指名"]}</td>
-      <td>${a.FREE}</td>
-      <td><button class="btn danger delete-day" data-date="${d}" style="padding:6px 8px">削除</button></td>
-    </tr>`;
-
-  }).join("");
-
-  $("dailyEmpty").classList.toggle("hidden",dates.length>0);
-
-  const months=[...new Set(records.map(r=>r.date.slice(0,7)))].sort().reverse();
-
-  $("monthlyRows").innerHTML=months.map(m=>{
-
-    const a=aggregate(records.filter(r=>r.date.startsWith(m)));
-
-    return `<tr>
-      <td>${m}</td>
-      <td>${yen(a.gross)}</td>
-      <td>${yen(a.take)}</td>
-      <td>${a["指名"]}</td>
-      <td>${a["本指名"]}</td>
-      <td>${a.FREE}</td>
-    </tr>`;
-
-  }).join("");
-
-  $("monthlyEmpty").classList.toggle("hidden",months.length>0);
-}
-
-function deleteDay(d){
-
-  if(confirm(d+"の会計データをすべて削除しますか？")){
-    records=records.filter(r=>r.date!==d);
-    persist();
-    render();
-  }
-}
-
-function showReport(){
-
-  $("inputPage").classList.add("hidden");
-  $("reportPage").classList.remove("hidden");
-  $("tabInput").classList.remove("active");
-  $("tabReport").classList.add("active");
-
-  render();
-}
-
-function showInput(){
-
-  $("reportPage").classList.add("hidden");
-  $("inputPage").classList.remove("hidden");
-  $("tabReport").classList.remove("active");
-  $("tabInput").classList.add("active");
-}
-
-function clearRecords(){
-
-  if(confirm("すべての会計データを削除します。よろしいですか？")){
-    records=[];
-    persist();
-    render();
-  }
-}
-
-function exportCSV(){
-
-  const header=[
-    "日付","コース","コース支払額","コース手取り",
-    "種別","指名料","オプション","オプション率",
-    "その他全額手取り","割引","合計金額","手取り"
-  ];
-
-  const rows=records.map(r=>[
-    r.date,
-    r.course,
-    r.coursePrice,
-    r.courseTake,
-    r.type,
-    r.fee,
-    r.option,
-    r.optionRate*100+"%",
-    r.other||0,
-    r.discount,
-    r.gross,
-    r.take
-  ]);
-
-  const csv=[header,...rows].map(row=>
-    row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")
-  ).join("\r\n");
-
-  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-
-  a.href=url;
-  a.download="会計データ.csv";
-  a.click();
-
-  URL.revokeObjectURL(url);
-}
-
-calc();
-render();
+function selectCourse(value){const index=Number(value);if(index>=0&&index<courseData.length){selectedCourse=courseData[index];document.querySelectorAll("#courses .course").forEach(x=>x.classList.toggle("selected",x.querySelector("input").checked));calc();}}
+function selectType(value){selectedType=value;document.querySelectorAll("#types .choice").forEach(x=>x.classList.toggle("selected",x.querySelector("input").value===selectedType));calc();}
+
+
+$("courses").addEventListener("change",e=>{if(e.target.name!=="courseChoice")return;const index=Number(e.target.value);if(!Number.isInteger(index)||index<0||index>=courseData.length)return;selectedCourse=courseData[index];document.querySelectorAll("#courses .course").forEach(x=>x.classList.toggle("selected",x.querySelector("input").checked));calc();});
+$("types").addEventListener("change",e=>{if(e.target.name!=="visitType")return;selectedType=e.target.value;document.querySelectorAll("#types .choice").forEach(x=>x.classList.toggle("selected",x.querySelector("input").value===selectedType));calc();});
+["option","optionRate","discount","other"].forEach(id=>$(id).addEventListener("input",calc));
+function calc(){const opt=Math.max(0,Number($("option").value)||0),other=Math.max(0,Number($("other").value)||0),disc=Math.max(0,Number($("discount").value)||0),fee=selectedType==="FREE"?0:1000,coursePay=selectedCourse.take,optPay=opt*Number($("optionRate").value),gross=Math.max(0,selectedCourse.price+fee+opt+other-disc),take=coursePay+fee+optPay+other;$("gross").textContent=yen(gross);$("takehome").textContent=yen(take);$("coursePay").textContent=yen(coursePay);$("typePay").textContent=yen(fee);$("optionPay").textContent=yen(optPay);$("otherPay").textContent=yen(other);return{date:$("date").value,course:selectedCourse.label,coursePrice:selectedCourse.price,type:selectedType,fee,option:opt,optionRate:Number($("optionRate").value),other,discount:disc,gross,take};}
+function resetForm(){selectedCourse=courseData[0];selectedType="FREE";$("option").value=0;$("optionRate").value=.7;$("other").value=0;$("discount").value=0;document.querySelectorAll("#courses input[name=courseChoice]").forEach(x=>x.checked=x.value==="0");document.querySelectorAll("#courses .course").forEach((x,i)=>x.classList.toggle("selected",i===0));document.querySelectorAll("#types input[name=visitType]").forEach(x=>x.checked=x.value==="FREE");document.querySelectorAll("#types .choice").forEach(x=>x.classList.toggle("selected",x.querySelector("input").value==="FREE"));calc();}
+function saveEntry(){if(uid&&!cloudReady){alert("クラウドデータの読み込み完了までお待ちください。");return;}const r=calc();if(!r.date){alert("日付を入力してください");return;}records.push(r);persist();render();showReport();resetForm();}
+
+
+function persist(){try{localStorage.setItem("privateAccountingRecords",JSON.stringify(records));}catch(e){console.warn("local cache save failed",e);$("syncStatus").textContent="端末内保存に失敗しました。空き容量・ブラウザ設定を確認してください。";}if(cloudReady&&uid)saveCloud();}
+function saveCloud(){if(!uid||!cloudReady)return;const targetUid=uid,copy=JSON.parse(JSON.stringify(records));saveQueue=saveQueue.then(async()=>{if(uid!==targetUid)return;cloudBusy=true;$("syncStatus").textContent="クラウドに保存中…";try{await setDoc(doc(db,"users",targetUid,"accounting","main"),{records:copy,updatedAt:new Date().toISOString()});if(uid===targetUid)$("syncStatus").textContent="同期済み。別端末も同じアカウントでログインしてください。";}catch(e){if(uid===targetUid)$("syncStatus").textContent="クラウド保存失敗："+firebaseError(e);}finally{cloudBusy=false;}});return saveQueue;}
+function firebaseError(e){const m={"auth/invalid-email":"メールアドレスの形式が正しくありません。","auth/invalid-credential":"メールアドレスまたはパスワードが違います。","auth/user-not-found":"登録されていないアカウントです。","auth/wrong-password":"パスワードが違います。","auth/email-already-in-use":"このメールアドレスは登録済みです。","auth/weak-password":"パスワードは6文字以上にしてください。","auth/network-request-failed":"通信に失敗しました。ネット接続を確認してください。","permission-denied":"Firestoreのセキュリティルールで拒否されました。","unavailable":"Firebaseに接続できません。通信状態を確認してください。"};return m[e.code]||e.message||"原因不明のエラー";}
+async function loadCloud(user){const targetUid=user.uid;uid=targetUid;cloudReady=false;$("syncStatus").textContent="クラウドデータを読み込み中…";try{const snap=await getDoc(doc(db,"users",targetUid,"accounting","main"));if(uid!==targetUid)return;if(snap.exists()){const data=snap.data();records=Array.isArray(data.records)?data.records.filter(r=>r&&r.date&&typeof r.gross==="number"&&typeof r.take==="number"):[];localStorage.setItem("privateAccountingRecords",JSON.stringify(records));}else{const local=JSON.parse(localStorage.getItem("privateAccountingRecords")||"[]");records=Array.isArray(local)?local.filter(r=>r&&r.date&&typeof r.gross==="number"&&typeof r.take==="number"):[];await setDoc(doc(db,"users",targetUid,"accounting","main"),{records,updatedAt:new Date().toISOString()});if(uid!==targetUid)return;}cloudReady=true;render();$("syncStatus").textContent="同期済み。別端末も同じアカウントでログインしてください。";}catch(e){if(uid===targetUid){cloudReady=false;$("syncStatus").textContent="クラウド読み込み失敗："+firebaseError(e)+" 会計データの追加・削除は同期復旧後に行ってください。";}}}
+$("loginBtn").addEventListener("click",async()=>{try{await signInWithEmailAndPassword(auth,$("authEmail").value.trim(),$("authPassword").value);}catch(e){$("syncStatus").textContent="ログイン失敗："+firebaseError(e);}});
+$("signupBtn").addEventListener("click",async()=>{try{await createUserWithEmailAndPassword(auth,$("authEmail").value.trim(),$("authPassword").value);alert("登録できました。次回から同じメール・パスワードでログインしてください。");}catch(e){$("syncStatus").textContent="新規登録失敗："+firebaseError(e);}});
+$("logoutBtn").addEventListener("click",async()=>{await signOut(auth);});
+onAuthStateChanged(auth,user=>{if(user){$("loginBtn").classList.add("hidden");$("signupBtn").classList.add("hidden");$("logoutBtn").classList.remove("hidden");$("authEmail").disabled=true;$("authPassword").disabled=true;loadCloud(user);}else{uid=null;cloudReady=false;$("loginBtn").classList.remove("hidden");$("signupBtn").classList.remove("hidden");$("logoutBtn").classList.add("hidden");$("authEmail").disabled=false;$("authPassword").disabled=false;$("syncStatus").textContent="ログインするとクラウド同期が有効になります。";}});
+function aggregate(list){return list.reduce((a,r)=>{a.gross+=r.gross;a.take+=r.take;a[r.type]++;return a;},{gross:0,take:0,"指名":0,"本指名":0,"FREE":0});}
+$("dailyRows").addEventListener("click",e=>{const b=e.target.closest(".delete-day");if(b)deleteDay(b.dataset.date);});
+function render(){const dates=[...new Set(records.map(r=>r.date))].sort().reverse();$("dailyRows").innerHTML=dates.map(d=>{const a=aggregate(records.filter(r=>r.date===d));return `<tr><td>${d}</td><td>${yen(a.gross)}</td><td>${yen(a.take)}</td><td>${a["指名"]}</td><td>${a["本指名"]}</td><td>${a.FREE}</td><td><button class="btn danger delete-day" data-date="${d}" style="padding:6px 8px">削除</button></td></tr>`}).join("");$("dailyEmpty").classList.toggle("hidden",dates.length>0);
+const months=[...new Set(records.map(r=>r.date.slice(0,7)))].sort().reverse();$("monthlyRows").innerHTML=months.map(m=>{const a=aggregate(records.filter(r=>r.date.startsWith(m)));return `<tr><td>${m}</td><td>${yen(a.gross)}</td><td>${yen(a.take)}</td><td>${a["指名"]}</td><td>${a["本指名"]}</td><td>${a.FREE}</td></tr>`}).join("");$("monthlyEmpty").classList.toggle("hidden",months.length>0);}
+function deleteDay(d){if(uid&&!cloudReady){alert("クラウド読み込み・同期の復旧後に操作してください。");return;}if(confirm(d+"の会計データをすべて削除しますか？")){records=records.filter(r=>r.date!==d);persist();render();}}
+window.deleteDay=deleteDay;
+function showReport(){$("inputPage").classList.add("hidden");$("reportPage").classList.remove("hidden");$("tabInput").classList.remove("active");$("tabReport").classList.add("active");render();}
+function showInput(){$("reportPage").classList.add("hidden");$("inputPage").classList.remove("hidden");$("tabReport").classList.remove("active");$("tabInput").classList.add("active");}
+
+function clearRecords(){if(uid&&!cloudReady){alert("クラウド読み込み・同期の復旧後に操作してください。");return;}if(confirm("すべての会計データを削除します。よろしいですか？")){records=[];persist();render();}}
+
+function exportCSV(){const header=["日付","コース","コース料金","種別","指名料","オプション","オプション率","その他全額手取り","割引","合計金額","手取り"];const rows=records.map(r=>[r.date,r.course,r.coursePrice,r.type,r.fee,r.option,r.optionRate*100+"%",r.other||0,r.discount,r.gross,r.take]);const csv=[header,...rows].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="会計データ.csv";a.click();URL.revokeObjectURL(url);}
+
+calc();render();
 </script>
-
 </body>
 </html>
