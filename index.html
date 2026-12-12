@@ -88,12 +88,12 @@ button{touch-action:manipulation}
     <div class="card">
       <h2>日別一覧</h2>
       <div class="sub">同じ日付の会計は自動で合算されます。</div>
-      <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>日付</th><th>合計金額</th><th>手取り</th><th>指名</th><th>本指名</th><th>FREE</th><th></th></tr></thead><tbody id="dailyRows"></tbody></table></div>
+      <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>日付</th><th>合計金額</th><th>手取り</th><th>指名</th><th>本指名</th><th>FREE</th><th>本指名率</th><th></th></tr></thead><tbody id="dailyRows"></tbody></table></div>
       <div id="dailyEmpty" class="empty">まだ会計データがありません。</div>
     </div>
     <div class="card">
       <h2>月別合計</h2>
-      <div class="table-wrap"><table><thead><tr><th>月</th><th>合計金額</th><th>手取り</th><th>指名</th><th>本指名</th><th>FREE</th></tr></thead><tbody id="monthlyRows"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>月</th><th>合計金額</th><th>手取り</th><th>指名</th><th>本指名</th><th>FREE</th><th>本指名率</th></tr></thead><tbody id="monthlyRows"></tbody></table></div>
       <div id="monthlyEmpty" class="empty">まだ会計データがありません。</div>
     </div>
     <div class="actions"><button type="button"  class="btn secondary" id="back" onclick="showInput()">会計入力に戻る</button><button type="button"  class="btn danger" id="clearAll" onclick="clearRecords()">全データ削除</button></div>
@@ -134,9 +134,10 @@ $("signupBtn").addEventListener("click",async()=>{try{await createUserWithEmailA
 $("logoutBtn").addEventListener("click",async()=>{await signOut(auth);});
 onAuthStateChanged(auth,user=>{if(user){$("loginBtn").classList.add("hidden");$("signupBtn").classList.add("hidden");$("logoutBtn").classList.remove("hidden");$("authEmail").disabled=true;$("authPassword").disabled=true;loadCloud(user);}else{uid=null;cloudReady=false;$("loginBtn").classList.remove("hidden");$("signupBtn").classList.remove("hidden");$("logoutBtn").classList.add("hidden");$("authEmail").disabled=false;$("authPassword").disabled=false;$("syncStatus").textContent="ログインするとクラウド同期が有効になります。";}});
 function aggregate(list){return list.reduce((a,r)=>{a.gross+=r.gross;a.take+=r.take;a[r.type]++;return a;},{gross:0,take:0,"指名":0,"本指名":0,"FREE":0});}
+function honshimeiRate(a){const total=a["指名"]+a["本指名"]+a.FREE;return total===0?"0.0%":(a["本指名"]/total*100).toFixed(1)+"%";}
 $("dailyRows").addEventListener("click",e=>{const b=e.target.closest(".delete-day");if(b)deleteDay(b.dataset.date);});
-function render(){const dates=[...new Set(records.map(r=>r.date))].sort().reverse();$("dailyRows").innerHTML=dates.map(d=>{const a=aggregate(records.filter(r=>r.date===d));return `<tr><td>${d}</td><td>${yen(a.gross)}</td><td>${yen(a.take)}</td><td>${a["指名"]}</td><td>${a["本指名"]}</td><td>${a.FREE}</td><td><button class="btn danger delete-day" data-date="${d}" style="padding:6px 8px">削除</button></td></tr>`}).join("");$("dailyEmpty").classList.toggle("hidden",dates.length>0);
-const months=[...new Set(records.map(r=>r.date.slice(0,7)))].sort().reverse();$("monthlyRows").innerHTML=months.map(m=>{const a=aggregate(records.filter(r=>r.date.startsWith(m)));return `<tr><td>${m}</td><td>${yen(a.gross)}</td><td>${yen(a.take)}</td><td>${a["指名"]}</td><td>${a["本指名"]}</td><td>${a.FREE}</td></tr>`}).join("");$("monthlyEmpty").classList.toggle("hidden",months.length>0);}
+function render(){const dates=[...new Set(records.map(r=>r.date))].sort().reverse();$("dailyRows").innerHTML=dates.map(d=>{const a=aggregate(records.filter(r=>r.date===d));return `<tr><td>${d}</td><td>${yen(a.gross)}</td><td>${yen(a.take)}</td><td>${a["指名"]}</td><td>${a["本指名"]}</td><td>${a.FREE}</td><td>${honshimeiRate(a)}</td><td><button class="btn danger delete-day" data-date="${d}" style="padding:6px 8px">削除</button></td></tr>`}).join("");$("dailyEmpty").classList.toggle("hidden",dates.length>0);
+const months=[...new Set(records.map(r=>r.date.slice(0,7)))].sort().reverse();$("monthlyRows").innerHTML=months.map(m=>{const a=aggregate(records.filter(r=>r.date.startsWith(m)));return `<tr><td>${m}</td><td>${yen(a.gross)}</td><td>${yen(a.take)}</td><td>${a["指名"]}</td><td>${a["本指名"]}</td><td>${a.FREE}</td><td>${honshimeiRate(a)}</td></tr>`}).join("");$("monthlyEmpty").classList.toggle("hidden",months.length>0);}
 function deleteDay(d){if(uid&&!cloudReady){alert("クラウド読み込み・同期の復旧後に操作してください。");return;}if(confirm(d+"の会計データをすべて削除しますか？")){records=records.filter(r=>r.date!==d);persist();render();}}
 window.deleteDay=deleteDay;
 function showReport(){$("inputPage").classList.add("hidden");$("reportPage").classList.remove("hidden");$("tabInput").classList.remove("active");$("tabReport").classList.add("active");render();}
