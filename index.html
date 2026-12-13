@@ -122,6 +122,21 @@ button{touch-action:manipulation}
     <div class="notice">ログイン中はFirebaseに同期されます。未ログイン時はこのブラウザに保存されます。</div>
     <div class="actions" style="margin-top:12px"><button type="button"  class="btn secondary" id="csv" onclick="exportCSV()">CSVで保存</button></div>
   </section>
+
+<div id="dayEditor" class="hidden" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);overflow:auto;padding:16px">
+  <div class="card" style="max-width:760px;margin:20px auto;background:#fff">
+    <div class="actions" style="justify-content:space-between;align-items:center">
+      <h2 id="editorTitle">日別会計の確認・編集</h2>
+      <button type="button" class="btn secondary" id="closeEditor">閉じる</button>
+    </div>
+    <div id="editorRecords"></div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="saveDayEdits">変更を保存</button>
+      <button type="button" class="btn secondary" id="cancelDayEdits">キャンセル</button>
+    </div>
+  </div>
+</div>
+
 </div>
 <script type="module">
 const courseData=[{label:"20分",price:2500,take:1250},{label:"30分",price:4000,take:1750},{label:"45分",price:6000,take:2500},{label:"60分",price:9000,take:4000},{label:"75分",price:12000,take:5500}];
